@@ -1,0 +1,60 @@
+---
+{
+    metadata: {
+        tags: [
+            {},
+            {}
+        ]
+    },
+    app: {
+        version: "0.1.0",
+        name: "My repository name",
+        description: "My repository description"
+    },
+    # if not defined it will be infered from app, metadata and release configurations.
+    # orbit default process assumes build configurations from the previously listed, but can be decouple into this segment
+    # by running `orbit project add build`, it will fill up some configurations from the section block, others are manually
+    # configured.
+    build: {},
+    # This property defines how the repository will be built and deployed using the corresponding engine.
+    # It can be rather an in-line configuration, a .orbit-{environment} file inside .orbit folder, or a ~/.orbit/shared/{namespace}/.orbit-{environment} file.
+    # The process follows the order of precedence: in-line configuration > .orbit-{environment} file > ~/.orbit/shared/{namespace}/.orbit-{environment} file.
+    # Recomended to use the shared folder for common configuration across multiple repositories, such as the same namespace, engine,
+    # secrets, configuration maps, and other common settings.
+    release: {
+        image: "${registry}-this-service-${env}",
+        default: {
+            type: "deployment | deploymentconfig | statefulset | statefulsetconfig | cronjob | cronjobconfig",
+            config: {
+                port: 8000,
+                service: true,
+                route: true,
+                replicas: 1,                
+            },
+            resourses: {
+                secrets: {
+                    mysecret: {
+                        type: "sharedsecret",
+                        name: "mysecret",
+                        namespace: "my-namespace"
+                    }
+                },
+                configMaps: {
+                    myconfigmap: {
+                        type: "sharedconfigmap",
+                        name: "myconfigmap",
+                        namespace: "my-namespace"
+                    }
+                },
+            },
+            env: {
+                NODE_ENV: "production",
+                CASSANDRA_PASSWORD: "${#secret:cassandra:password, default=secret}",
+                CASSANDRA_USERNAME: "${#sharedsecret:cassandra:username, default=secret}",
+            }
+        },
+        dev: {},
+        qa: {},
+        prod: {}    
+    }
+}

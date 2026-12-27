@@ -1,0 +1,32 @@
+---
+{
+    type: "deployment | deploymentconfig | statefulset | statefulsetconfig | cronjob | cronjobconfig",
+    config: {
+        port: 8000,
+        service: true,
+        route: true,
+        replicas: 1,                
+    },
+    resourses: {
+
+    },
+    secrets: {
+        mysecret: {
+            type: "sharedsecret",
+            name: "mysecret",
+            namespace: "my-namespace"
+        }
+    },
+    configMaps: {
+        myconfigmap: {
+            type: "sharedconfigmap",
+            name: "myconfigmap",
+            namespace: "my-namespace"
+        }
+    },
+    env: {
+        NODE_ENV: "production",
+        CASSANDRA_PASSWORD: "${#secret:cassandra:password, default=secret}",
+        CASSANDRA_USERNAME: "${#sharedsecret:cassandra:username, default=secret}",
+    }
+}
